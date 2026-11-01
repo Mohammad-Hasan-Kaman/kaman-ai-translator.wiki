@@ -32,7 +32,8 @@ one, and a hand-added key is simply dropped.
 | **Engine** | `provider` | `"gemini"` | `gemini` \| `openai` | Which transport `make_engine` builds. |
 | **Base URL** | `base_url` | `"http://localhost:11434/v1"` | string | The OpenAI-compatible endpoint. **Ignored for Gemini.** The placeholder in the UI is the same value. |
 | **Model** | `model` | `"gemini-2.5-flash"` | string | The model id sent to the provider. |
-| **Direction** | `direction` | `"en2fa"` | `en2fa` \| `fa2en` | The translation direction. Set by the language bar, **remembered across sessions and books**. |
+| **Direction** | `direction` | `"en2fa"` | `en2fa` \| `fa2en` \| `en2ar` \| `ar2en` \| `fa2ar` \| `ar2fa` | The translation direction. Set by the language bar, **remembered across sessions and books**. |
+| **App language** | `ui_lang` | `"fa"` | `fa` \| `en` | The interface language (Persian / English). The layout direction follows it; core error messages use the same language. Applies fully after a restart. |
 | **Theme** | `theme` | `"system"` | `system` \| `dark` \| `light` | The application theme. |
 | **Temperature** | `temperature` | `0.1` | float | Sampling temperature sent to the provider. Low by design — a translation should be reproducible, not creative. |
 | **Chunk size** | `chunk_max_chars` | `6000` | int | The character budget per request. Larger chunks cost more per request but need fewer requests; smaller chunks risk losing context. |
@@ -45,12 +46,20 @@ one, and a hand-added key is simply dropped.
 The defaults live in one dict, `CONFIG_DEFAULTS`, at the top of `kaman_core.py`. That
 dict is also the **allow-list** for what is read from disk.
 
+**Per-engine profiles.** The API key, base URL and model are additionally kept in a
+`profiles` object in the same file — one entry per provider (`gemini`, `openai`).
+The flat fields above always hold the *active* provider's values; switching providers
+swaps the flat fields with that provider's stored profile, so each engine's values
+survive a switch away and back. A config written by an older version (flat fields
+only) is migrated into the active provider's profile on first load.
+
 ---
 
 ## Validation
 
-`validate_config(cfg)` returns a Persian error message, or `None` when the
-configuration is usable. The rules differ by provider:
+`validate_config(cfg)` returns an error message, or `None` when the
+configuration is usable. The message is produced in the app's current UI language
+(Persian by default; the Persian texts are shown below). The rules differ by provider:
 
 **For `provider == "openai"`:**
 
@@ -75,10 +84,16 @@ caught both before a run and before the first request.
 
 ## The settings dialog, field by field
 
+The dialog itself is **height-capped to the screen's available space and its body
+scrolls**, with the status line and the Test / Save / Cancel buttons pinned below the
+scroll area — on short screens the buttons can no longer slide under the Windows
+taskbar (a bug reported by a user and fixed in v3.1.0).
+
 | UI element | Bound to | Notes |
 |---|---|---|
-| **موتور ترجمه** (combo) | `provider` | Two items: "Google Gemini" and "سرور سازگار با OpenAI (لوکال/ابری)". Switching to Gemini **fills the model field with `gemini-2.5-flash`**; switching away **clears it**. |
-| **آدرس سرور (Base URL)** | `base_url` | Placeholder `http://localhost:11434/v1`. Only meaningful for the OpenAI-compatible provider. |
+| **موتور ترجمه** (combo) | `provider` | Two items: "Google Gemini" and "سرور سازگار با OpenAI (لوکال/ابری)". Switching providers **restores that provider's own stored base URL, API key and model** (per-engine profiles); nothing is cleared or carried over from the other engine. |
+| **زبان برنامه** (combo) | `ui_lang` | "فارسی" / "English". A hint under it notes the change applies fully after a restart. |
+| **آدرس سرور (Base URL)** | `base_url` | Placeholder `http://localhost:11434/v1`. Only meaningful for the OpenAI-compatible provider. For that provider the dialog also shows a local-server hint (recommended models and the Ollama context-window warning). |
 | **API Key** | `api_key` | `QLineEdit.Password` echo mode by default, with a **نمایش** (show) checkbox that switches to normal echo mode. |
 | **مدل** | `model` | Free text — the model id differs per provider. |
 | **تم برنامه** (combo) | `theme` | "سیستم (خودکار)" / "دارک" / "لایت". |
@@ -95,7 +110,8 @@ caught both before a run and before the first request.
 When `structure_editor` is on, two text areas appear — one for **headings** and one for
 **recurring labels**, one item per line. They are **per open book**, stored in that
 book's job store under `structure`, and merged with the automatically detected
-template. See [Book Structure Templates](Book-Structure-Templates).
+template. Clearing **both** areas and saving removes the book's stored template.
+See [Book Structure Templates](Book-Structure-Templates).
 
 ---
 
@@ -118,25 +134,25 @@ button that opens it. The folder contains:
 | Moment | Behaviour |
 |---|---|
 | **On startup** | `load_config()` reads the file, applies the allow-list, and **decrypts** the key into memory. |
-| **On save** | `save_config(cfg)` writes the file with the key **re-encrypted**. The plain-text key is never written to disk. |
+| **On save** | `save_config(cfg)` writes the file **atomically** (write to a temp file, then replace) with the keys **re-encrypted** — each profile's key separately. The plain-text key is never written to disk. |
 | **While a batch is paused** | The settings dialog stays editable. On save, the running worker receives the new config via `update_settings()`, sets `_cfg_dirty`, and **rebuilds the engine at the next page boundary** — so a new key, model, or endpoint applies from the very next page, without restarting the run. |
-| **On provider change** | The model field is pre-filled or cleared, so the user does not have to remember a model id for the new provider. |
+| **On provider change** | The current field values are first stored into the old provider's profile, then the new provider's stored base URL, API key and model are loaded into the fields (`switch_provider`) — switching back restores exactly what that engine had. |
 
 ### The key migration
 
-`load_config` contains a migration path:
+`load_config` contains two migration paths:
 
-```python
-if raw_key and not is_encrypted(raw_key):
-    cfg["api_key"] = raw_key
-    save_config(cfg)     # re-saves with the key encrypted
-else:
-    cfg["api_key"] = decrypt_secret(raw_key)
-```
+* A stored key in the **old plain-text format** is encrypted and the file is saved
+  again immediately. The user never has to re-enter the key after upgrading, and the
+  plain-text key is gone from disk after the first launch of the new version.
+* A config with only the legacy **flat fields** is folded into the active provider's
+  entry in `profiles`, so the per-engine memory starts from the values the user
+  already had.
 
-If the stored key is in the **old plain-text format**, the app encrypts it and saves
-the file again immediately. The user never has to re-enter the key after upgrading,
-and the plain-text key is gone from disk after the first launch of the new version.
+Keys are read back through `_safe_decrypt`: if a stored key cannot be decrypted at
+all (for example the config folder was copied from another Windows account), the app
+treats it as empty and starts normally instead of crashing at launch — the user
+simply re-enters the key.
 
 ---
 
