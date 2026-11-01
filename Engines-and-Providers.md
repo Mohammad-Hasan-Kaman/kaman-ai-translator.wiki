@@ -43,7 +43,7 @@ even if the SDK is not installed.
 
 ## Google Gemini
 
-`GeminiEngine` wraps `genai.Client(api_key=<redacted>)` and issues
+`GeminiEngine` wraps `genai.Client(api_key=...)` and issues
 `client.models.generate_content(...)`.
 
 **The request configuration:**
