@@ -2,8 +2,9 @@
 
 A translation is only finished when it leaves the app. **Kaman AI Translator offers
 three export formats**, and each one answers a different need: a single page for
-pasting somewhere, a whole book as portable text, and a complete RTL HTML edition
-that prints to a finished Persian PDF.
+pasting somewhere, a whole book as portable text, and a complete HTML edition —
+right-to-left or left-to-right, following the target language — that prints to a
+finished PDF.
 
 ---
 
@@ -16,7 +17,10 @@ that prints to a finished Persian PDF.
 | **کل کتاب با تصاویر (HTML)** | `export_html` | `index.html` plus an `images/` folder of page PNGs | Reading and printing the finished book. |
 
 All three are reached from the **"💾 ذخیره"** button, which opens a menu with exactly
-these entries.
+these entries. While a translation is running, the Save button is disabled and the
+export actions refuse to run: the job store is being mutated by the worker thread,
+and the HTML export renders from the same document the single-page worker reads —
+exporting mid-run raced both, so v3.1.0 guards it instead.
 
 ---
 
@@ -67,11 +71,14 @@ job, never placeholder sections for unfinished pages.
 
 ---
 
-## 3 — Whole book as RTL HTML with page images
+## 3 — Whole book as HTML with page images
 
-This is the flagship format. `export_html` produces a **complete, standalone RTL HTML
-book** — open it in any browser and *Print → Save as PDF* gives a finished Persian PDF
-with the original page images alongside the translation.
+This is the flagship format. `export_html(job, doc, source_name, out_dir, direction)`
+produces a **complete, standalone HTML book** in the *target language's* direction —
+open it in any browser and *Print → Save as PDF* gives a finished PDF with the
+original page images alongside the translation. (Until v3.1.0 the document was
+hard-coded RTL/Persian, which broke English-target books; the direction now comes
+from the job's translation direction.)
 
 ### The page images
 
@@ -95,7 +102,8 @@ pix.save(os.path.join(images_dir, img_name))
 ### The document
 
 The generated HTML is self-contained — inline CSS, no external stylesheet, no
-JavaScript:
+JavaScript. Shown here for a Persian target (an English target produces
+`<html dir="ltr" lang="en">` with the mirrored rules; Arabic is RTL like Persian):
 
 ```html
 <!DOCTYPE html>
@@ -124,7 +132,7 @@ The CSS choices that matter:
 
 | Rule | Why |
 |---|---|
-| `dir="rtl" lang="fa"` | The document is Persian, and it says so — browser hyphenation, justification, and cursor behaviour all follow. |
+| `dir="rtl" lang="fa"` | For a Persian target the document is Persian, and it says so — browser hyphenation, justification, and cursor behaviour all follow. Other targets get their own `dir`/`lang` (English is `ltr`/`en`). |
 | `line-height: 1.9` | Persian text has tall ascenders and descenders; a generous line height keeps diacritics from colliding. |
 | `text-align: justify` | Justified Persian text looks like a book. |
 | `white-space: pre-wrap` | The translation contains blank lines between paragraphs; `pre-wrap` preserves them without collapsing them. |
