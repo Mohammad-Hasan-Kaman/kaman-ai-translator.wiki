@@ -19,16 +19,30 @@ source = extract_page_text(page_obj).strip()
 
 # صفحهٔ اسکن‌شده: یک درخواست تصویری
 if not source:
-    if on_progress:
-        on_progress(0, 1)
+    # صفحه‌ای که فقط هدر/شماره داشته و بعد از پاک‌سازی خالی شده اسکن‌شده
+    # نیست: درخواست تصویری نفرست (هزینه + خروجی توهمی روی صفحهٔ خالی)
+    try:
+        has_image = bool(page_obj.get_images())
+    except Exception:
+        has_image = True
+    if not has_image:
+        ...  # genuinely blank: return ("", context_tail, None) — no request
     pix = page_obj.get_pixmap(matrix=pymupdf.Matrix(2, 2))
     raw = engine.generate(
         build_image_prompt(direction), system=system, image_png=pix.tobytes("png")
     )
     out = response_to_output(raw, direction)
     ...
-    return out, out, None
+    return out, rolling_context(out, cfg), None
 ```
+
+Two refinements came with v3.1.0. A page whose text layer is empty **and which
+contains no image at all** — a chapter separator carrying only a running header,
+which the cleaner strips — is *not* a scan: it is blank, and the branch returns an
+empty translation without spending a request on it (previously the model was asked
+to "translate" a near-blank image and could hallucinate content onto it). And the
+returned context tail is now `rolling_context(out, cfg)` — capped like every other
+page — instead of the entire page translation.
 
 The detection is deliberately conservative: it triggers on **completely empty text**,
 not on "short text" or "low-confidence text". A page with a partial text layer (a
@@ -75,11 +89,12 @@ labels all still apply.
 
 ## The output is the same shape
 
-The image path returns `(out, out, None)`:
+The image path returns `(out, rolling_context(out, cfg), None)`:
 
 * `out` — the rendered translation,
-* the new context tail — the translation itself, so the next page continues in the
-  same register,
+* the new context tail — the capped tail of the translation, exactly as on the text
+  path, so the next page continues in the same register (until v3.1.0 this was the
+  *entire* page, which inflated every following prompt),
 * `source` — **`None`**.
 
 The third value matters. `BatchWorker` runs the optional QC loop only when `source`
