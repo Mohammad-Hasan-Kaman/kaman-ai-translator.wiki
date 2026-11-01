@@ -42,6 +42,17 @@ The encrypted value is stored with a prefix that identifies the format:
 | `b64:` | The fallback format (see below). |
 | *(none)* | The legacy plain-text format — automatically migrated on first load. |
 
+Since v3.1.0 the config additionally keeps a **profile per provider**: the Gemini
+key and the OpenAI-compatible key are stored (and encrypted) separately, so neither
+engine's credential can overwrite the other's.
+
+The file itself is written **atomically** — serialized to `config.json.tmp` and then
+moved over `config.json` with `os.replace` — so a crash or power loss mid-save can
+never leave a half-written file behind. If a `config.json` is nevertheless found
+corrupt on load, it is first renamed to `config.json.corrupt.bak` (the encrypted key
+inside stays recoverable by hand) and the app continues with defaults instead of
+discarding the file silently.
+
 ### What DPAPI buys you
 
 The ciphertext is bound to the **Windows user account** and the **machine**. A
@@ -77,14 +88,18 @@ There is a test for exactly this failure mode — a section of the suite is titl
 
 ### Reading it back
 
-`decrypt_secret` handles all three formats. A decryption failure produces a clear
-Persian message that names the likely cause:
+`decrypt_secret` handles all three formats, and used directly it reports a failure
+with a clear Persian message that names the likely cause:
 
 > بازگردانی کلید API رمزنگاری‌شده شکست خورد (احتمالاً کلید روی حساب کاربری دیگری
 > ذخیره شده است)
 
-A user who moved a config file to another machine gets told what happened instead of
-being handed a cryptic stack trace.
+At startup, however, `load_config` deliberately reads keys through `_safe_decrypt`:
+a key that cannot be decrypted — the classic case is a config folder copied from
+another Windows account, whose DPAPI blobs are bound to the original user — is
+treated as **empty**, and the app opens normally so the user can simply re-enter the
+key. An earlier version raised the error during startup and the app died before any
+window appeared; that crash was fixed in v3.1.0.
 
 ---
 
@@ -130,7 +145,10 @@ back it up, move it, or delete it at any time.
 The job files are named by a **SHA-1 hash of the book's absolute path** (truncated to
 16 hex characters) — the path itself is not exposed in the file name, though the
 original path is stored inside the file so that the app can verify it is loading the
-right state.
+right state. Each job also records a **fingerprint** of the source file (size and
+modification time): if the file at that path has been replaced — a new edition
+downloaded over the old one — the old job is kept as a `.bak` and a fresh job starts,
+rather than silently applying the previous file's translations to a different book.
 
 ---
 
