@@ -6,10 +6,10 @@ goes into a temporary directory.
 
 ```bash
 python tests/test_v3.py
-# expected: ALL V3 TESTS PASSED  (302 checks)
+# expected: ALL V3 TESTS PASSED  (329 checks)
 ```
 
-**302 checks. Zero failures.** That is the measured number, not a rounded-up one.
+**329 checks. Zero failures.** That is the measured number, not a rounded-up one.
 
 ---
 
@@ -59,7 +59,7 @@ The suite is organised into lettered sections, each printing a header as it runs
 | A | API key encryption and configuration | 11 |
 | B | Configuration validation | 5 |
 | C | Chunking and rolling context (regression) | 4 |
-| D | Bidirectional prompts and QC | 5 |
+| D | Direction prompts and QC | 5 |
 | E | Book structure analysis (template) | 4 |
 | F | `translate_page`: chunking + context + scanned page | 13 |
 | 3b | Raw JSON is never displayed (custom-engine bug) | 9 |
@@ -71,7 +71,7 @@ The suite is organised into lettered sections, each printing a header as it runs
 | L | Settings dialog (engine, encryption, theme) | 7 |
 | M | Whole-book dialog + guards | 9 |
 | N | Whole-book page queue via the UI (stub engine) | 30 |
-| O | Cancel and quota in `BatchWorker` (unit) | 6 |
+| O | Cancel and quota in `BatchWorker` (unit) | 7 |
 | P | Single-page translation via the UI (stub) | 5 |
 | Q | Book structure: three settings switches + template editor + checkboxes | 45 |
 | R | Page-reading accuracy + translation quality + warning cleanup | 25 |
@@ -80,8 +80,10 @@ The suite is organised into lettered sections, each printing a header as it runs
 | U | Live page following + free navigation + settings while paused | 16 |
 | V | Copy button + live page number + start from the beginning + editor help | 19 |
 | W | Revealing the local data-storage location in the app | 5 |
-| X | Fixing the silent swallowing in `encrypt_secret` (code feedback) | 4 |
-| | **Total** | **302** |
+| X | Fixing the silent swallowing in `encrypt_secret` (code feedback) | 3 |
+| Y | v3.1.0: Arabic directions, bilingual UI, per-engine profiles, truncation | 21 |
+| Z | v3.1.0: deep bug-hunt fixes (startup crash, non-string fields, job fingerprint, blank pages, QC floor) | 7 |
+| | **Total** | **329** |
 
 The three largest sections — **K** (33), **N** (30) and **Q** (45) — are the
 interface ones, and they are the ones that assert geometry: that the source panel
@@ -150,7 +152,7 @@ stopping, the quota pause firing — is written against it.
 timing-sensitive, and a heavily loaded machine can occasionally produce a
 spurious failure in the cancel path (the signal may not have been delivered by the
 time the condition is polled). Re-running the suite clears it. It is a harness
-race, not an application defect — a clean run is 302/302.
+race, not an application defect — a clean run is 329/329.
 
 ---
 
