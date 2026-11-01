@@ -21,7 +21,7 @@ pyinstaller --noconfirm --clean --onefile --windowed ^
   --icon icon.ico ^
   --add-data "icon.png;." ^
   --collect-all google --collect-all google_genai ^
-  --name kaman-ai-translator-3.0.0 ^
+  --name kaman-ai-translator-3.1.0 ^
   translator_app_v3.py
 ```
 
@@ -34,7 +34,7 @@ The flags, and why each one is there:
 | `--icon icon.ico` | The multi-resolution `.ico` for the executable icon. |
 | `--add-data "icon.png;."` | Bundles `icon.png` **inside** the executable. **Without this, the window and taskbar icon is missing in packaged builds** — the icon is loaded at runtime from the bundle. |
 | `--collect-all google --collect-all google_genai` | Pulls in the complete Gemini SDK, including its protobuf and gRPC assets. Without it the packaged app fails to import the SDK. |
-| `--name kaman-ai-translator-3.0.0` | The output file name, carrying the version. |
+| `--name kaman-ai-translator-3.1.0` | The output file name, carrying the version. |
 | `--clean` | No stale cache — a fresh build every time. |
 
 **The `;` separator is Windows-specific.** On Linux and macOS use `:` instead —
@@ -61,7 +61,20 @@ or `build/` directory.
 
 ## The releases
 
-Two releases are published on GitHub.
+Three releases are published on GitHub.
+
+### v3.1.0
+
+Published **2026-11-01**. Tag `v3.1.0`, pointing at commit `015167b`.
+
+The user-feedback release: Arabic joins English and Persian (all six directions),
+the interface becomes bilingual (Persian/English with automatic RTL/LTR), each
+engine gets its own remembered settings profile, truncated replies are detected and
+explained, the connection test verifies structured output, and a series of
+robustness bugs found by a deep code review are fixed (startup crash on an
+undecryptable key, batch crash on non-string JSON fields, cross-book template leak,
+job fingerprinting, atomic config writes). The full list is in the release notes and
+in `CHANGELOG.md`. The test suite grows to **329 checks** (sections Y and Z).
 
 ### v3.0.0 — "Complete Rewrite & Major Update"
 
@@ -92,7 +105,7 @@ This is the previous generation of the app, from before the v3 rewrite. It is ro
 **five times larger** than the v3 executable — the v3 rewrite removed the bundled
 models and slimmed the packaging considerably.
 
-**Both releases are stable, non-prerelease, non-draft.** The tag and the release
+**All three releases are stable, non-prerelease, non-draft.** The tag and the release
 share the same version string, so a clone at a tag is exactly the code that was
 shipped.
 
@@ -100,12 +113,12 @@ shipped.
 
 ## The version string
 
-The application version is **`3.0.0`**, and it appears in three places that are kept
+The application version is **`3.1.0`**, and it appears in three places that are kept
 in sync:
 
 * the `--name` of the PyInstaller build,
 * the name of the released `.exe`,
-* the release tag and the `v3.0.0` title.
+* the release tag and the `v3.1.0` title.
 
 The `README.md` badge and the README install instructions both point at
 `../../releases/latest`, so the "latest release" link always resolves to the newest
