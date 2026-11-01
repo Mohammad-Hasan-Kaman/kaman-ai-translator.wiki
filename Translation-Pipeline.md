@@ -6,21 +6,26 @@ cleaning.
 
 ---
 
-## The two directions
+## The directions
 
 `DIRECTIONS` in `kaman_core.py` holds one entry per direction, each with a `label`, a
-`source` name, a `target` name, an `rtl` flag, a `system` prompt, and a set of output
-`labels`.
+`source` name, a `target` name, an `rtl` flag for the target, a `source_rtl` flag, a
+`system` prompt, and a set of output `labels`. Since v3.1.0 there are **six**
+directions — English, Persian and Arabic in every pairing:
 
-| Key | Direction | RTL | Output labels |
+| Key | Direction | Target RTL | Output labels |
 |---|---|---|---|
 | `en2fa` | English → Persian | Yes | ✍️ نویسنده/نویسندگان · 🔖 عنوان · 🔍 عنوان فرعی · 🏢 ناشر |
 | `fa2en` | Persian → English | No | ✍️ Author(s) · 🔖 Title · 🔍 Subtitle · 🏢 Publisher |
+| `en2ar` | English → Arabic | Yes | ✍️ المؤلف/المؤلفون · 🔖 العنوان · 🔍 العنوان الفرعي · 🏢 الناشر |
+| `ar2en` | Arabic → English | No | ✍️ Author(s) · 🔖 Title · 🔍 Subtitle · 🏢 Publisher |
+| `fa2ar` | Persian → Arabic | Yes | ✍️ المؤلف/المؤلفون · 🔖 العنوان · 🔍 العنوان الفرعي · 🏢 الناشر |
+| `ar2fa` | Arabic → Persian | Yes | ✍️ نویسنده/نویسندگان · 🔖 عنوان · 🔍 عنوان فرعی · 🏢 ناشر |
 
 The chosen direction is stored in the configuration and therefore **survives restarts**;
 the UI restores it on startup and writes it back whenever the language bar changes.
 
-Both system prompts open with the same role — an elite academic translator
+All six system prompts open with the same role — an elite academic translator
 specialising in psychology and philosophy books — and then state the same set of hard
 rules:
 
@@ -41,7 +46,9 @@ rules:
 
 The `fa2en` prompt is the mirror image: it asks for natural academic English and
 carries the same seven rules, minus the book-structure sentence, which is expressed
-through the structure block instead.
+through the structure block instead. The four Arabic directions follow the same
+pattern, with the rules stated for an Arabic target (or an Arabic source read with
+the same care), and the native Arabic labels above.
 
 ---
 
@@ -122,8 +129,14 @@ read, and it tries four strategies in order:
 2. **Broken JSON** → `extract_body_text` digs the body out of a malformed reply.
 3. **Plain text** → a model that answers without JSON (common for local and custom
    models) is taken at face value, after stripping a stray code fence.
-4. **Nothing usable** → a `TranslationError` with an actionable Persian message telling
-   the user to run the connection test or pick a different model.
+4. **Nothing usable** → a `TranslationError` whose message is *diagnostic*: it names
+   the two likely causes (a model too weak for structured output — with a stronger
+   model suggested — or a reply truncated by a small context window, with the
+   `num_ctx` remedy) instead of a bare "could not parse".
+
+`assemble_output` is defensive about field types: a model that returns a field as a
+JSON array or a number (a small-local-model habit) has the value normalised to text
+by `_as_text` instead of crashing the whole run on a `.strip()` call.
 
 `parse_json_response` is the tolerant parser behind step 1 and 2: it strips code
 fences, locates the outermost JSON object, and repairs common defects such as trailing
@@ -146,8 +159,10 @@ Two safeguards keep this from making things worse:
 
 * If the review request itself fails with a `TranslationError`, the **original
   translation is returned unchanged** — a QC outage never destroys good output.
-* A corrected translation is only accepted if it is at least `max(40, len(translation) // 3)`
-  characters long, so a truncated or empty correction is discarded.
+* A corrected translation is only accepted if it is at least `max(40, len(translation) // 2)`
+  characters long, so a partial or summary "correction" cannot silently replace a
+  complete page. (The floor was a third of the page until v3.1.0; half is the safer
+  side of the trade-off.)
 
 The QC loop is **on by default in the batch dialog** and roughly doubles API usage, which
 the dialog states explicitly.
