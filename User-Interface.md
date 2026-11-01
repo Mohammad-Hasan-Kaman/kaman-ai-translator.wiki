@@ -1,8 +1,10 @@
 # User Interface
 
-The interface is **100% right-to-left Persian**, with Persian numerals throughout.
-This is not a localisation pass over an English layout — the RTL direction is
-structural, and the geometry of every screen is asserted by the test suite.
+The interface is **bilingual**: Persian with a fully right-to-left layout and Persian
+numerals, or English with a left-to-right layout — chosen in Settings (App language),
+with the whole window, dialogs and menus following the choice. This is not a
+localisation pass over one fixed layout — the direction is structural, flips with
+the language, and the geometry of every screen is asserted by the test suite.
 
 ---
 
@@ -34,9 +36,10 @@ the direction of travel.
 
 ### Language row
 
-Two combo boxes — **🌐 زبان مبدأ** and **زبان مقصد** — with a double lock: **changing
-either one automatically sets the other**, so the two can never become the same
-language. The hint under them reads:
+Two combo boxes — **🌐 زبان مبدأ** and **زبان مقصد** — each offering **English,
+Persian and Arabic**, with a swap lock: **if you set one of them to the language the
+other already has, the other automatically takes the first one's previous
+language**, so the two can never become the same language. The hint under them reads:
 
 > تعویض هر کدام، دیگری را خودکار تنظیم می‌کند و در همهٔ کتاب‌ها می‌ماند.
 
@@ -123,7 +126,7 @@ pre-selected.
 |---|---|---|
 | **تحلیل ساختار کتاب و Template اختصاصی آن (محلی و رایگان)** | On | Local, free structure detection. |
 | **بازبینی و اصلاح خودکار ترجمه (QC loop) — پیشنهادی؛ هزینهٔ API دو برابر** | On | The dialog states the doubled cost in the label itself. |
-| **تاخیر بین درخواست‌ها** | 0 s | 0–30 seconds, for rate-limited providers. |
+| **تاخیر بین درخواست‌ها** | 0 s | 0–30 seconds, for rate-limited providers. The delay applies between pages and between the chunks of a page. |
 
 ### Summary and buttons
 
@@ -137,7 +140,7 @@ prominent, the cancel button is neutral.
 
 **"⚙️ تنظیمات"** — see [Settings Reference](Settings-Reference) for every field.
 
-Two things are worth calling out here:
+Three things are worth calling out here:
 
 * The **data folder path** is displayed in monospace, selectable with the mouse, next
   to an **"📂 باز کردن پوشه"** button. Where the user's translations and their
@@ -145,6 +148,10 @@ Two things are worth calling out here:
 * A dedicated **"🧪 تست اتصال"** button runs a real request through `ApiTestWorker`
   and reports the outcome — so a wrong model name or a bad key is discovered before a
   300-page run starts, not 40 pages in.
+* The dialog is **height-capped and scrollable**: its content scrolls while the
+  status line and the Test / Save / Cancel buttons stay pinned at the bottom. On
+  short screens the dialog used to grow past the display and slide under the Windows
+  taskbar; that user-reported bug is fixed.
 
 ---
 
@@ -162,9 +169,9 @@ These are not stylistic preferences — the test suite asserts them:
 
 | Convention | Implementation |
 |---|---|
-| Persian numerals | `fa_number(value)` translates ASCII digits to `۰۱۲۳۴۵۶۷۸۹` via a translation table. |
+| Numerals | Digits follow the UI language: `fa_number(value)` renders `۰۱۲۳۴۵۶۷۸۹` in the Persian UI; the English UI keeps Latin digits (the shared helper is `num()`). |
 | Spin-box alignment | `align_spin_value_right` plus `_SpinAlignFilter` to survive re-styling. |
-| Progress direction | The percentage label is right-aligned; the progress bar's internal text is hidden. |
+| Progress direction | In RTL the percentage label is right-aligned; the progress bar's internal text is hidden. |
 | Arrow direction | "Next" points left, "previous" points right. |
 | Panel order | The source panel is added first, so in RTL it lands on the right. |
 | Status colours | Cyan for progress, green for the percentage, with per-state button styling. |
