@@ -96,6 +96,12 @@ is a rounding error, and it can catch structural conventions that font-size heur
 cannot see — a label set in the same size as the body but in a different typeface, for
 instance.
 
+The worker that runs the pass carries a reference to **the job it was started for**,
+and the merged template is saved into that job — even if the user has meanwhile
+opened a different book. (Before v3.1.0 the result was written into whichever job
+happened to be current when the request returned, so one book's template could land
+in another book's store.)
+
 ---
 
 ## How the template reaches the model
