@@ -43,7 +43,7 @@ even if the SDK is not installed.
 
 ## Google Gemini
 
-`GeminiEngine` wraps `genai.Client(api_key=...)` and issues
+`GeminiEngine` wraps `genai.Client(api_key=<redacted>)` and issues
 `client.models.generate_content(...)`.
 
 **The request configuration:**
@@ -67,6 +67,7 @@ rather than as text to translate.
 | `APIError` with code `429` or `503`, attempt < 3 | Sleep, then retry |
 | `APIError` with code `429`, attempt == 3 (the last one) | Raise `QuotaExhaustedError` |
 | Any other `APIError` | Raise `TranslationError` immediately |
+| Transport-level failure (connection reset, DNS, SDK timeout) | Retried with the same backoff; after the last attempt, raised as a `TranslationError` describing the connection failure |
 
 The backoff is **exponential with a 4-second base**: the delay starts at 4 seconds and
 doubles on each retry (4 → 8 → 16). A non-retryable error is not retried at all — it
@@ -120,7 +121,8 @@ The `Authorization: Bearer ***` header is always sent, even when the key is
 | HTTP `429` on the last attempt | Raise `QuotaExhaustedError` (the server's body is included, truncated to 300 characters) |
 | HTTP `429`, `500`, `502`, `503` before the last attempt | Sleep, then retry |
 | `TimeoutError` before the last attempt | Sleep, then retry |
-| `URLError` (connection refused, DNS failure) | Raise `TranslationError` immediately — a wrong address will not fix itself |
+| `URLError` (connection refused, DNS failure) before the last attempt | Sleep, then retry — a local server that is still starting up recovers on its own |
+| `URLError` on the last attempt | Raise `TranslationError` naming the base URL and the reason |
 | Any other HTTP error | Raise `TranslationError` with the status code and the server's response body |
 
 The request timeout is **600 seconds**, which matters for large local models on CPU.
@@ -135,6 +137,15 @@ request once** without it.
 The same applies to the response shape: `_extract_content` reads
 `choices[0].message.content` as a string, and if the server returns a list of content
 parts instead, it joins the `text` parts. Both shapes are common in the wild.
+
+### Truncation detection
+
+Both engines watch the provider's finish signal. If the OpenAI-compatible server
+answers with `finish_reason` `length`/`max_tokens`, or Gemini stops with
+`MAX_TOKENS`, the reply was cut off — almost always because the context window is
+too small for a book chunk. `generate` raises a specific error that says exactly
+that and names the remedies (raise Ollama's `num_ctx`, or reduce the chunk size),
+instead of letting the half-reply surface as a generic "invalid JSON" failure.
 
 ---
 
@@ -156,9 +167,14 @@ This is the difference between losing an hour of work and losing nothing.
 
 The Settings dialog has a **"🧪 تست اتصال"** button, backed by `ApiTestWorker`
 (a `QThread`). It sends a small real request with the current provider, model, URL, and
-key, and reports a clear success or failure message. The model name field is
-pre-filled with `gemini-2.5-flash` when the provider is switched to Gemini and cleared
-when it is switched away, so a new user does not have to guess a model id.
+key, and reports a clear success or failure message. For OpenAI-compatible servers the
+probe goes one step further and also asks the model for a tiny **structured (JSON)**
+reply — the format book translation actually depends on — and fails with a specific
+message if the model cannot produce it; for local addresses it also appends the
+context-window warning, since a one-word ping can succeed on a server whose context
+is far too small for a book chunk. Because each provider keeps its own settings
+(per-engine profiles), the model field always shows the current engine's own model —
+there is nothing to pre-fill or clear by hand.
 
 ---
 
