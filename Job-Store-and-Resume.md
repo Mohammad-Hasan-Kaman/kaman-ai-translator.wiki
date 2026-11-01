@@ -38,6 +38,7 @@ the user.
 ```json
 {
   "source": "C:\\Books\\psychology\\cognitive-psychology.pdf",
+  "fingerprint": "81234567:1758400000",
   "translations": {
     "0": "…translation of page 1…",
     "1": "…translation of page 2…"
@@ -59,6 +60,7 @@ the user.
 | Field | Purpose |
 |---|---|
 | `source` | The absolute path of the book. On load, the file is **ignored unless this matches**, so a stale or copied state file can never be applied to the wrong book. |
+| `fingerprint` | `size:mtime` of the source file when the job was created. If the file at the path has since been **replaced** (different size or mtime), the stored job is renamed to `.bak` and a fresh job starts — the previous file's translations are never silently applied to a different edition. |
 | `translations` | Page number → translated text. Keys are **strings** (JSON object keys), values are **strings**. |
 | `reviewed` | Page number → `true`. The human "Reviewed ✓" marks. |
 | `structure` | The detected (and possibly hand-edited) book structure template. |
@@ -75,6 +77,8 @@ the user.
 def save(self):
     with self._lock:
         self.data["updated"] = int(time.time())
+        if self._fingerprint:
+            self.data["fingerprint"] = self._fingerprint
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(self.data, fh, ensure_ascii=False)
@@ -97,7 +101,10 @@ it into `\uXXXX` escapes.
 ## Loading, and the safety check
 
 `load()` reads the file and applies it **only if `stored["source"]` equals the current
-absolute path**. It also sanitises the contents: `translations` is reduced to
+absolute path** — and, since v3.1.0, only if the stored **fingerprint** still matches
+the file on disk; on a mismatch the old job file is renamed to `<job>.bak` and the
+book starts fresh (the backup keeps the old translations recoverable by hand). It
+also sanitises the contents: `translations` is reduced to
 string→string pairs and `reviewed` to string→`True` entries, so a corrupted or
 hand-edited file cannot inject unexpected types into the running app.
 
