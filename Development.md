@@ -15,7 +15,7 @@ kaman-ai-translator/
 │                           #   prompts, chunking, structure analysis,
 │                           #   engines (Gemini / OpenAI-compatible),
 │                           #   job store, exporters
-├── tests/test_v3.py       # 302-check offline test-suite
+├── tests/test_v3.py       # 329-check offline test-suite
 ├── icon.png / icon.ico
 ├── requirements.txt
 ├── LICENSE
@@ -23,8 +23,8 @@ kaman-ai-translator/
 └── README.md
 ```
 
-**Ten tracked files.** The commit history goes back to the v3.0.0 rewrite
-(`b1c004a`), and the current head is `3feb372`.
+**Twelve tracked files.** The commit history goes back to the v3.0.0 rewrite
+(`b1c004a`), and the current head is `caebff2`.
 
 ---
 
@@ -65,7 +65,7 @@ Python **3.11+**. The dependencies are `PyQt6`, `Pillow`, `google-genai` and
 
 ```bash
 python tests/test_v3.py
-# expected: ALL V3 TESTS PASSED  (302 checks)
+# expected: ALL V3 TESTS PASSED  (329 checks)
 ```
 
 The suite is **fully offline** — fake engines, a temporary `APPDATA`, no network, no
@@ -91,12 +91,13 @@ and no credentials.
 
 ### 2 — The RTL conventions
 
-The interface is **100% right-to-left Persian**, and this is a maintained property,
-not an accident:
+The interface is **bilingual** — Persian (fully right-to-left) by default, English
+(left-to-right) as an option — and the Persian mode's RTL property is maintained,
+not accidental:
 
 | Rule | Implementation |
 |---|---|
-| Persian numerals | `fa_number(value)` maps ASCII digits to `۰۱۲۳۴۵۶۷۸۹`. |
+| Persian numerals | `fa_number(value)` maps ASCII digits to `۰۱۲۳۴۵۶۷۸۹`; the shared `num()` helper applies it in the Persian UI and keeps Latin digits in the English UI. |
 | Spin-box alignment | `align_spin_value_right` plus `_SpinAlignFilter`, re-applied on `Show`, `StyleChange`, `Polish`, `FontChange` and `ApplicationPaletteChange` — Qt re-lays-out spin boxes on a theme change and loses the alignment otherwise. |
 | Progress direction | The percentage label is right-aligned; the progress bar's internal text is hidden because Qt drew it on the left. |
 | Arrow direction | "Next" points left (`◀`), "previous" points right (`▶`). |
@@ -143,6 +144,11 @@ will be silently dropped on load.
 The history is small and readable, and the messages describe *why*:
 
 ```
+caebff2 docs: complete README for v3.1.0
+015167b v3.1.0: Arabic, bilingual UI, per-engine settings memory, feedback & bug fixes
+4d80a78 v3.1.0: Arabic, bilingual UI, per-engine settings memory, feedback & bug fixes
+1edf54a docs: warn about Ollama context window in local servers section
+d6d17f1 docs: add local servers (Ollama / LM Studio) setup section
 3feb372 chore: remove the unused duplicate icon..ico asset
 946bdb2 docs: translate the star section to English and drop the stale icon from the project tree
 522e64f Docs: advertise bidirectional EN⇄FA translation in the README tagline
