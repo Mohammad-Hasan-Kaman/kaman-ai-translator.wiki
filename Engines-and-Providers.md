@@ -46,6 +46,10 @@ even if the SDK is not installed.
 `GeminiEngine` wraps `genai.Client(api_key=...)` and issues
 `client.models.generate_content(...)`.
 
+### Getting an API key
+
+The engine needs a free Google AI Studio key (no card): sign in at [aistudio.google.com](https://aistudio.google.com), choose **Get API key** -> **Create API key**, then paste the key into the Gemini profile in Settings and run the connection test. AI Studio is available only in supported regions; if it does not open, connect from a supported region - the app needs the same route when calling the API.
+
 **The request configuration:**
 
 | Setting | Value |
