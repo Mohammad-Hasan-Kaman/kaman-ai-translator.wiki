@@ -194,6 +194,10 @@ needs the Gemini provider. See
 
 ---
 
+## Output quality
+
+The engines return exactly what the configured provider and model produce, so translation quality, completeness and accuracy are properties of that provider and model - of their current load, and of the account's plan limits - not of the app. An overloaded, rate-limited or entry-level model can return weaker, incomplete or occasionally incorrect text, and when the selected Gemini model is unavailable the engine's fallback model may answer instead (see the retry sections above; the connection test reports which model actually responded). If output looks off, verify the provider and model first, or move to a stronger model, and review important translations before relying on them.
+
 ## Related pages
 
 * [Translation Pipeline](Translation-Pipeline) — how a request is assembled.
