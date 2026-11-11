@@ -14,7 +14,7 @@ finished PDF.
 |---|---|---|---|
 | **ترجمهٔ صفحهٔ فعلی (TXT)** | `export_page_text` | One `.txt` file with a header and the page's translation | Pasting into another program, sharing a single page. |
 | **کل کتاب (Markdown)** | `export_markdown` | One `.md` file, one `## صفحهٔ N` section per translated page | Version control, diffing, importing into another tool. |
-| **کل کتاب با تصاویر (HTML)** | `export_html` | `index.html` plus an `images/` folder of page PNGs | Reading and printing the finished book. |
+| **کل کتاب با تصاویر (HTML)** | `export_html` | one self-contained `index.html` with the page images embedded (base64 JPEG) | Reading and printing the finished book. |
 
 All three are reached from the **"💾 ذخیره"** button, which opens a menu with exactly
 these entries. While a translation is running, the Save button is disabled and the
@@ -83,19 +83,22 @@ from the job's translation direction.)
 ### The page images
 
 For each translated page, the original page is rendered from the source document and
-saved as a PNG:
+embedded directly in the HTML as a base64 data URI. Until v3.2.0 the images were saved
+as PNG files in an `images/` folder next to `index.html` — and broke as soon as the
+HTML file was moved or sent on its own; since v3.2.1 the export is one self-contained
+file:
 
 ```python
 pix = doc.load_page(page).get_pixmap(matrix=pymupdf.Matrix(1.3, 1.3))
-img_name = f"page_{page + 1:04d}.png"
-pix.save(os.path.join(images_dir, img_name))
+raw = pix.tobytes("jpg", jpg_quality=78)
+uri = "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
 ```
 
 * The zoom is **1.3×** — lower than the 1.5× used for the on-screen preview and the
   2× used for the translation request, because these images are for *reference*, not
   for a model to read.
-* The filename is zero-padded to four digits (`page_0001.png`), so the files sort
-  correctly in any file browser.
+* JPEG at quality 78 keeps the single file reasonably small; a page that cannot be
+  encoded as JPEG falls back to PNG.
 * Rendering is wrapped in a `try/except`; a page that fails to render simply gets no
   image, and its translation is still exported.
 

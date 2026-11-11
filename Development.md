@@ -15,7 +15,7 @@ kaman-ai-translator/
 │                           #   prompts, chunking, structure analysis,
 │                           #   engines (Gemini / OpenAI-compatible),
 │                           #   job store, exporters
-├── tests/test_v3.py       # 329-check offline test-suite
+├── tests/test_v3.py       # 323-check offline test suite
 ├── icon.png / icon.ico
 ├── requirements.txt
 ├── LICENSE
@@ -65,7 +65,7 @@ Python **3.11+**. The dependencies are `PyQt6`, `Pillow`, `google-genai` and
 
 ```bash
 python tests/test_v3.py
-# expected: ALL V3 TESTS PASSED  (329 checks)
+# expected: ALL V3 TESTS PASSED  (323 checks)
 ```
 
 The suite is **fully offline** — fake engines, a temporary `APPDATA`, no network, no

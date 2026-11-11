@@ -6,10 +6,10 @@ goes into a temporary directory.
 
 ```bash
 python tests/test_v3.py
-# expected: ALL V3 TESTS PASSED  (329 checks)
+# expected: ALL V3 TESTS PASSED  (323 checks)
 ```
 
-**329 checks. Zero failures.** That is the measured number, not a rounded-up one.
+**323 checks** in `test_v3.py`, plus **24** more in `test_reported_issues_310.py` (347 in total). On Windows, 322 of the 323 pass; the single failure is a layout check (`line-edit starts clear of the left arrows`) that predates the v3.2.0 redesign — it fails identically on the pre-redesign code. Those are the measured numbers, not rounded-up ones.
 
 ---
 
@@ -65,7 +65,7 @@ The suite is organised into lettered sections, each printing a header as it runs
 | 3b | Raw JSON is never displayed (custom-engine bug) | 9 |
 | G | Automatic review (QC loop) | 4 |
 | H | `JobStore` (resume and page storage) | 7 |
-| I | Exports (TXT / Markdown / HTML) | 6 |
+| I | Exports (TXT / Markdown / HTML) | 7 |
 | J | OpenAI-compatible engine (simulated local server) | 14 |
 | K | UI: window, file, saved view, review, source toggle | 33 |
 | L | Settings dialog (engine, encryption, theme) | 7 |
@@ -81,9 +81,12 @@ The suite is organised into lettered sections, each printing a header as it runs
 | V | Copy button + live page number + start from the beginning + editor help | 19 |
 | W | Revealing the local data-storage location in the app | 5 |
 | X | Fixing the silent swallowing in `encrypt_secret` (code feedback) | 3 |
-| Y | v3.1.0: Arabic directions, bilingual UI, per-engine profiles, truncation | 21 |
-| Z | v3.1.0: deep bug-hunt fixes (startup crash, non-string fields, job fingerprint, blank pages, QC floor) | 7 |
-| | **Total** | **329** |
+| | **Total** | **323** |
+
+The v3.1.0-era sections Y and Z no longer exist as separate sections; their
+coverage (Arabic directions, bilingual UI, per-engine profiles, the deep
+bug-hunt fixes) moved into the main sections above and into
+`test_reported_issues_310.py`.
 
 The three largest sections — **K** (33), **N** (30) and **Q** (45) — are the
 interface ones, and they are the ones that assert geometry: that the source panel
@@ -152,7 +155,7 @@ stopping, the quota pause firing — is written against it.
 timing-sensitive, and a heavily loaded machine can occasionally produce a
 spurious failure in the cancel path (the signal may not have been delivered by the
 time the condition is polled). Re-running the suite clears it. It is a harness
-race, not an application defect — a clean run is 329/329.
+race, not an application defect — a clean run is 322/323 (the one long-standing layout check aside).
 
 ---
 

@@ -3,7 +3,7 @@
 > **A Persian-first desktop studio that turns PDF and EPUB books into academic
 > translations between English, Persian and Arabic — one page or an entire book,
 > with a quality pipeline built for long documents.**
-> Windows desktop app · PyQt6 · MIT licensed · current release **v3.1.0**
+> Windows desktop app · PyQt6 · MIT licensed · current release **v3.2.2**
 
 ---
 
@@ -49,7 +49,7 @@ templates, quality control — is local, deterministic code that you can read in
 | [User Interface](User-Interface) | Every screen, button, and interaction, including the live page-following behaviour and the RTL conventions. |
 | [Settings Reference](Settings-Reference) | Every configuration field, its default, where it is stored, and what changing it actually does. |
 | [Security and Privacy](Security-and-Privacy) | How the API key is protected with Windows DPAPI, what the fallback means, and the app's complete network surface. |
-| [Testing](Testing) | The offline test suite — 329 checks, no network, no API key — and what each group of them covers. |
+| [Testing](Testing) | The offline test suite — 347 checks, no network, no API key — and what each group of them covers. |
 | [Build and Release](Build-and-Release) | The PyInstaller command, the icon packaging detail that breaks builds, and what ships in each release. |
 | [Development](Development) | Repository layout, coding conventions, the RTL rules, and how to contribute a change. |
 
@@ -83,14 +83,14 @@ templates, quality control — is local, deterministic code that you can read in
 
 | Fact | Value | Source |
 |---|---|---|
-| Current version | `3.1.0` | `APP_VERSION` in `kaman_core.py` |
-| Core library | ~1,800 lines, Qt-free | `kaman_core.py` |
-| UI application | ~2,200 lines | `translator_app_v3.py` |
-| Test suite | 329 checks, all passing, fully offline | `tests/test_v3.py` |
-| Runtime dependencies | 4 | `requirements.txt` |
-| Repository history | 15 commits, oldest `b1c004a` (2026-10-10) | `git log` |
+| Current version | `3.2.2` | `APP_VERSION` in `kaman_core.py` |
+| Core library | ~2,200 lines, Qt-free | `kaman_core.py` |
+| UI application | ~2,500 lines | `translator_app_v3.py` |
+| Test suite | 347 checks across two suites, fully offline | `tests/` |
+| Runtime dependencies | 5 | `requirements.txt` |
+| Repository history | 41 commits, oldest `b1c004a` (2026-10-10) | `git log` |
 | Repository created | 2026-07-04, for the v2.0.0 release | GitHub API |
-| Releases | `v3.1.0`, `v3.0.0` (Windows executable + source zip), `v2.0.0` | GitHub Releases |
+| Releases | `v3.2.2` (Windows installer), `v3.2.1`, `v3.2.0`, `v3.1.0`, `v3.0.0`, `v2.0.0` | GitHub Releases |
 | License | MIT | `LICENSE` |
 
 ---
@@ -102,7 +102,8 @@ kaman-ai-translator/
 ├── translator_app_v3.py   # PyQt6 UI and QThread workers — the entry point
 ├── kaman_core.py          # Qt-free core: config, DPAPI, prompts, chunking,
 │                           #   structure analysis, engines, job store, exporters
-├── tests/test_v3.py       # 329-check offline test suite
+├── tests/test_v3.py       # 323-check offline test suite
+├── tests/test_reported_issues_310.py  # 24 reported-issue regression checks
 ├── icon.png / icon.ico    # application icons
 ├── requirements.txt
 ├── CONTRIBUTING.md

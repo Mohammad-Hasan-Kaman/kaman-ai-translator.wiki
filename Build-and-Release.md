@@ -21,7 +21,7 @@ pyinstaller --noconfirm --clean --onefile --windowed ^
   --icon icon.ico ^
   --add-data "icon.png;." ^
   --collect-all google --collect-all google_genai ^
-  --name kaman-ai-translator-3.1.0 ^
+  --name kaman-ai-translator-3.2.2 ^
   translator_app_v3.py
 ```
 
@@ -34,7 +34,7 @@ The flags, and why each one is there:
 | `--icon icon.ico` | The multi-resolution `.ico` for the executable icon. |
 | `--add-data "icon.png;."` | Bundles `icon.png` **inside** the executable. **Without this, the window and taskbar icon is missing in packaged builds** — the icon is loaded at runtime from the bundle. |
 | `--collect-all google --collect-all google_genai` | Pulls in the complete Gemini SDK, including its protobuf and gRPC assets. Without it the packaged app fails to import the SDK. |
-| `--name kaman-ai-translator-3.1.0` | The output file name, carrying the version. |
+| `--name kaman-ai-translator-3.2.2` | The output file name, carrying the version. |
 | `--clean` | No stale cache — a fresh build every time. |
 
 **The `;` separator is Windows-specific.** On Linux and macOS use `:` instead —
@@ -61,7 +61,25 @@ or `build/` directory.
 
 ## The releases
 
-Three releases are published on GitHub.
+Six releases are published on GitHub. Since v3.2.1 each release ships exactly one asset — the Inno Setup installer (`kaman-ai-translator-<version>-setup.exe`); the PyInstaller executable itself is no longer attached.
+
+### v3.2.2
+
+Published **2026-11-11**. Tag `v3.2.2`, pointing at commit `de0f6d5`.
+
+The status bar now appears only while the app is working (or briefly, for feedback such as "Copied") and hides itself a few seconds after the app goes idle; a paused batch keeps it visible, because its resume and cancel buttons live in that bar. Single asset: `kaman-ai-translator-3.2.2-setup.exe` (130,579,022 bytes).
+
+### v3.2.1
+
+Published **2026-11-11**. Tag `v3.2.1`, pointing at commit `0e866b3`.
+
+UI language switching completed in both directions (every engine error message follows the selected UI language), a light-theme readability pass, visible Copy feedback, and the HTML export became a single self-contained file with the page images embedded. This was the first release to ship the installer as its only asset: `kaman-ai-translator-3.2.1-setup.exe` (130,577,308 bytes).
+
+### v3.2.0
+
+Published **2026-11-10**. Tag `v3.2.0`, pointing at commit `c0c5822`.
+
+A presentation-only redesign of the interface (layout, themes, dialogs); the translation core was unchanged apart from the version string.
 
 ### v3.1.0
 
@@ -105,7 +123,7 @@ This is the previous generation of the app, from before the v3 rewrite. It is ro
 **five times larger** than the v3 executable — the v3 rewrite removed the bundled
 models and slimmed the packaging considerably.
 
-**All three releases are stable, non-prerelease, non-draft.** The tag and the release
+**All six releases are stable, non-prerelease, non-draft.** The tag and the release
 share the same version string, so a clone at a tag is exactly the code that was
 shipped.
 
@@ -113,12 +131,12 @@ shipped.
 
 ## The version string
 
-The application version is **`3.1.0`**, and it appears in three places that are kept
+The application version is **`3.2.2`**, and it appears in three places that are kept
 in sync:
 
 * the `--name` of the PyInstaller build,
-* the name of the released `.exe`,
-* the release tag and the `v3.1.0` title.
+* the name of the released installer `.exe`,
+* the release tag and the `v3.2.2` title.
 
 The `README.md` badge and the README install instructions both point at
 `../../releases/latest`, so the "latest release" link always resolves to the newest
