@@ -7,9 +7,11 @@ goes into a temporary directory.
 ```bash
 python tests/test_v3.py
 # expected: ALL V3 TESTS PASSED  (323 checks)
+python tests/test_model_discovery.py
+# expected: OK  (18 checks)
 ```
 
-**323 checks** in `test_v3.py`, plus **24** more in `test_reported_issues_310.py` (347 in total). On Windows, 322 of the 323 pass; the single failure is a layout check (`line-edit starts clear of the left arrows`) that predates the v3.2.0 redesign — it fails identically on the pre-redesign code. Those are the measured numbers, not rounded-up ones.
+**323 checks** in `test_v3.py`, plus **24** more in `test_reported_issues_310.py` and **18** in `test_model_discovery.py` (365 in total). On Windows, 322 of the 323 pass; the single failure is a layout check (`line-edit starts clear of the left arrows`) that predates the v3.2.0 redesign — it fails identically on the pre-redesign code. Those are the measured numbers, not rounded-up ones.
 
 ---
 
