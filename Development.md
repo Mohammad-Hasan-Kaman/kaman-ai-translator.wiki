@@ -16,6 +16,8 @@ kaman-ai-translator/
 │                           #   engines (Gemini / OpenAI-compatible),
 │                           #   job store, exporters
 ├── tests/test_v3.py       # 323-check offline test suite
+├── tests/test_reported_issues_310.py  # 24 reported-issue regression checks
+├── tests/test_model_discovery.py  # 18 model-discovery checks
 ├── icon.png / icon.ico
 ├── requirements.txt
 ├── LICENSE
@@ -23,8 +25,8 @@ kaman-ai-translator/
 └── README.md
 ```
 
-**Twelve tracked files.** The commit history goes back to the v3.0.0 rewrite
-(`b1c004a`), and the current head is `caebff2`.
+**Seventeen tracked files.** The commit history goes back to the v3.0.0 rewrite
+(`b1c004a`), and the current head is `4025e3d`.
 
 ---
 

@@ -21,7 +21,7 @@ pyinstaller --noconfirm --clean --onefile --windowed ^
   --icon icon.ico ^
   --add-data "icon.png;." ^
   --collect-all google --collect-all google_genai ^
-  --name kaman-ai-translator-3.2.2 ^
+  --name kaman-ai-translator-3.2.3 ^
   translator_app_v3.py
 ```
 
@@ -34,7 +34,7 @@ The flags, and why each one is there:
 | `--icon icon.ico` | The multi-resolution `.ico` for the executable icon. |
 | `--add-data "icon.png;."` | Bundles `icon.png` **inside** the executable. **Without this, the window and taskbar icon is missing in packaged builds** — the icon is loaded at runtime from the bundle. |
 | `--collect-all google --collect-all google_genai` | Pulls in the complete Gemini SDK, including its protobuf and gRPC assets. Without it the packaged app fails to import the SDK. |
-| `--name kaman-ai-translator-3.2.2` | The output file name, carrying the version. |
+| `--name kaman-ai-translator-3.2.3` | The output file name, carrying the version. |
 | `--clean` | No stale cache — a fresh build every time. |
 
 **The `;` separator is Windows-specific.** On Linux and macOS use `:` instead —
@@ -61,7 +61,13 @@ or `build/` directory.
 
 ## The releases
 
-Six releases are published on GitHub. Since v3.2.1 each release ships exactly one asset — the Inno Setup installer (`kaman-ai-translator-<version>-setup.exe`); the PyInstaller executable itself is no longer attached.
+Seven releases are published on GitHub. Since v3.2.1 each release ships exactly one asset — the Inno Setup installer (`kaman-ai-translator-<version>-setup.exe`); the PyInstaller executable itself is no longer attached.
+
+### v3.2.3
+
+Published **2026-11-12**. Tag `v3.2.3`, pointing at commit `4025e3d`.
+
+OpenAI-compatible model discovery is capability-aware: when a server's catalog carries capability metadata, the first explicitly chat-capable model is selected instead of the first advertised model (which could be an embedding, speech or image model on a multi-purpose gateway), and a catalog with no identifiable chat model stops with a clear message asking for the exact model ID. Catalogs with no capability metadata at all - the norm for local servers such as Ollama and LM Studio - keep the previous first-model behavior. The discovery change arrived through issue #1 and PR #2. Single asset: `kaman-ai-translator-3.2.3-setup.exe` (130,579,289 bytes).
 
 ### v3.2.2
 
@@ -123,7 +129,7 @@ This is the previous generation of the app, from before the v3 rewrite. It is ro
 **five times larger** than the v3 executable — the v3 rewrite removed the bundled
 models and slimmed the packaging considerably.
 
-**All six releases are stable, non-prerelease, non-draft.** The tag and the release
+**All seven releases are stable, non-prerelease, non-draft.** The tag and the release
 share the same version string, so a clone at a tag is exactly the code that was
 shipped.
 
@@ -131,12 +137,12 @@ shipped.
 
 ## The version string
 
-The application version is **`3.2.2`**, and it appears in three places that are kept
+The application version is **`3.2.3`**, and it appears in three places that are kept
 in sync:
 
 * the `--name` of the PyInstaller build,
 * the name of the released installer `.exe`,
-* the release tag and the `v3.2.2` title.
+* the release tag and the `v3.2.3` title.
 
 The `README.md` badge and the README install instructions both point at
 `../../releases/latest`, so the "latest release" link always resolves to the newest
