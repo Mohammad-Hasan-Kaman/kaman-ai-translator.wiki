@@ -29,8 +29,9 @@ one, and a hand-added key is simply dropped.
 | Setting | Config key | Default | Type | What it does |
 |---|---|---|---|---|
 | **API key** | `api_key` | `""` | string | The provider credential. **Stored encrypted** — see [Security and Privacy](Security-and-Privacy). |
-| **Engine** | `provider` | `"gemini"` | `gemini` \| `openai` | Which transport `make_engine` builds. |
-| **Base URL** | `base_url` | `"http://localhost:11434/v1"` | string | The OpenAI-compatible endpoint. **Ignored for Gemini.** The placeholder in the UI is the same value. |
+| **Engine** | `provider` | `"gemini"` | `gemini` \| `openai` \| `anthropic` | Which transport `make_engine` builds. |
+| **Base URL** | `base_url` | `"http://localhost:11434/v1"` | string | The endpoint for the active provider: the OpenAI-compatible server address, or the Anthropic server address (the direct Anthropic endpoint in Default mode, a custom gateway address in Custom mode). **Ignored for Gemini.** The placeholder in the UI follows the provider. |
+| **Anthropic server** | `anthropic_base_mode` | `"default"` | `default` \| `custom` | Which Anthropic endpoint to use: the direct Anthropic endpoint, or a custom Anthropic-compatible gateway address. The address field is editable only in Custom mode. |
 | **Model** | `model` | `"gemini-2.5-flash"` | string | The model id sent to the provider. |
 | **Direction** | `direction` | `"en2fa"` | `en2fa` \| `fa2en` \| `en2ar` \| `ar2en` \| `fa2ar` \| `ar2fa` | The translation direction. Set by the language bar, **remembered across sessions and books**. |
 | **App language** | `ui_lang` | `"fa"` | `fa` \| `en` | The interface language (Persian / English). The layout direction follows it; core error messages use the same language. Applies fully after a restart. |
@@ -47,7 +48,7 @@ The defaults live in one dict, `CONFIG_DEFAULTS`, at the top of `kaman_core.py`.
 dict is also the **allow-list** for what is read from disk.
 
 **Per-engine profiles.** The API key, base URL and model are additionally kept in a
-`profiles` object in the same file — one entry per provider (`gemini`, `openai`).
+`profiles` object in the same file — one entry per provider (`gemini`, `openai`, `anthropic`). The Anthropic entry additionally stores `base_mode` — whether the direct endpoint or a custom address is used.
 The flat fields above always hold the *active* provider's values; switching providers
 swaps the flat fields with that provider's stored profile, so each engine's values
 survive a switch away and back. A config written by an older version (flat fields
@@ -76,7 +77,18 @@ Note that **no key is required** — a local server usually needs none.
 |---|---|
 | `api_key` is empty | API key گوگل تنظیم نشده است. از دکمهٔ «تنظیمات» آن را وارد کنید. |
 
-The Gemini path additionally checks the key at engine-construction time
+**For `provider == "anthropic"`:**
+
+| Condition | Message |
+|---|---|
+| `api_key` is empty | API key آنتروپیک تنظیم نشده است. از دکمهٔ «تنظیمات» آن را وارد کنید. |
+| Custom mode and `base_url` is empty | آدرس سرور Anthropic (Base URL) خالی است. |
+| Custom mode and `base_url` is not a full http/https address | آدرس سرور Anthropic معتبر نیست. یک آدرس http یا https کامل وارد کنید. |
+
+In Default mode there is no address to validate — the direct Anthropic endpoint is
+used whatever the stored address says.
+
+The Gemini and Anthropic paths additionally check the key at engine-construction time
 (`make_engine` raises `TranslationError` if the key is blank), so a missing key is
 caught both before a run and before the first request.
 
@@ -91,11 +103,11 @@ taskbar (a bug reported by a user and fixed in v3.1.0).
 
 | UI element | Bound to | Notes |
 |---|---|---|
-| **موتور ترجمه** (combo) | `provider` | Two items: "Google Gemini" and "سرور سازگار با OpenAI (لوکال/ابری)". Switching providers **restores that provider's own stored base URL, API key and model** (per-engine profiles); nothing is cleared or carried over from the other engine. |
+| **موتور ترجمه** (combo) | `provider` | Three items: "Google Gemini", "سرور سازگار با OpenAI (لوکال/ابری)", and "Anthropic Claude". Switching providers **restores that provider's own stored base URL, API key and model** (per-engine profiles); nothing is cleared or carried over from the other engine. |
 | **زبان برنامه** (combo) | `ui_lang` | "فارسی" / "English". A hint under it notes the change applies fully after a restart. |
-| **آدرس سرور (Base URL)** | `base_url` | Placeholder `http://localhost:11434/v1`. Only meaningful for the OpenAI-compatible provider. For that provider the dialog also shows a local-server hint (recommended models and the Ollama context-window warning). |
-| **API Key** | `api_key` | `QLineEdit.Password` echo mode by default, with a **نمایش** (show) checkbox that switches to normal echo mode. |
-| **مدل** | `model` | Free text — the model id differs per provider. |
+| **آدرس سرور (Base URL)** | `base_url` | Placeholder `http://localhost:11434/v1` for the OpenAI-compatible provider, `https://api.anthropic.com` for Anthropic in Custom mode. For the OpenAI-compatible provider the dialog also shows a local-server hint (recommended models and the Ollama context-window warning). For Anthropic the row is preceded by a **سرور Anthropic** dropdown — "Anthropic (پیش‌فرض)" locks the field to the direct endpoint, "آدرس دلخواه" unlocks it — and a hint that Claude is a paid API with a cost estimate before long runs. |
+| **API Key** | `api_key` | `QLineEdit.Password` echo mode by default, with a **نمایش** (show) checkbox that switches to normal echo mode. The placeholder follows the provider ("Anthropic API key (sk-ant-...)" for Claude). |
+| **مدل** | `model` | Free text — the model id differs per provider (placeholder `claude-sonnet-5-5` for Anthropic). |
 | **تم برنامه** (combo) | `theme` | "سیستم (خودکار)" / "دارک" / "لایت". |
 | **تحلیل خودکار ساختار هنگام باز شدن فایل** | `structure_auto` | Checkbox. |
 | **تشخیص عمیق ساختار با هوش مصنوعی** | `structure_ai` | Checkbox — the label states the cost: "۱ درخواست API برای هر فایل". |

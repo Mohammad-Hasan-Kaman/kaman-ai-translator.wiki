@@ -42,9 +42,10 @@ The encrypted value is stored with a prefix that identifies the format:
 | `b64:` | The fallback format (see below). |
 | *(none)* | The legacy plain-text format — automatically migrated on first load. |
 
-Since v3.1.0 the config additionally keeps a **profile per provider**: the Gemini
-key and the OpenAI-compatible key are stored (and encrypted) separately, so neither
-engine's credential can overwrite the other's.
+Since v3.1.0 the config additionally keeps a **profile per provider**: the Gemini,
+OpenAI-compatible and Anthropic keys are stored (and encrypted) separately, so no
+engine's credential can overwrite another's. The Anthropic profile additionally
+remembers whether the direct Anthropic endpoint or a custom gateway address is used.
 
 The file itself is written **atomically** — serialized to `config.json.tmp` and then
 moved over `config.json` with `os.replace` — so a crash or power loss mid-save can
@@ -119,8 +120,9 @@ This is the entire list of network activity the application performs:
 * **No third-party services.** No CDN, no font server, no crash-reporter SDK, no
   advertising identifier, no analytics tag.
 * **No network access in the core beyond the provider call.** The core imports
-  `urllib.request` and `urllib.error` for the OpenAI-compatible transport, and the
-  Gemini SDK for its transport. Nothing else opens a socket.
+  `urllib.request` and `urllib.error` for the OpenAI-compatible transport and the
+  Anthropic Messages API, and the Gemini SDK for its transport. Nothing else opens
+  a socket.
 
 Because the HTML export inlines its own CSS and embeds its images as local files, the
 exported book also makes **no** network requests when opened in a browser.

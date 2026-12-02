@@ -20,8 +20,9 @@ pip install pyinstaller
 pyinstaller --noconfirm --clean --onefile --windowed ^
   --icon icon.ico ^
   --add-data "icon.png;." ^
-  --collect-all google --collect-all google_genai ^
-  --name kaman-ai-translator-3.2.3 ^
+  --collect-data google.genai ^
+  --collect-all pydantic --collect-all pydantic_core ^
+  --name kaman-ai-translator-3.3.0 ^
   translator_app_v3.py
 ```
 
@@ -33,8 +34,9 @@ The flags, and why each one is there:
 | `--windowed` | No console window on Windows. |
 | `--icon icon.ico` | The multi-resolution `.ico` for the executable icon. |
 | `--add-data "icon.png;."` | Bundles `icon.png` **inside** the executable. **Without this, the window and taskbar icon is missing in packaged builds** — the icon is loaded at runtime from the bundle. |
-| `--collect-all google --collect-all google_genai` | Pulls in the complete Gemini SDK, including its protobuf and gRPC assets. Without it the packaged app fails to import the SDK. |
-| `--name kaman-ai-translator-3.2.3` | The output file name, carrying the version. |
+| `--collect-data google.genai` | Bundles the Gemini SDK's data files, including its protobuf and gRPC assets. Without it the packaged app fails to import the SDK. |
+| `--collect-all pydantic --collect-all pydantic_core` | Bundles pydantic, which the Gemini SDK depends on. |
+| `--name kaman-ai-translator-3.3.0` | The output file name, carrying the version. |
 | `--clean` | No stale cache — a fresh build every time. |
 
 **The `;` separator is Windows-specific.** On Linux and macOS use `:` instead —
@@ -62,6 +64,16 @@ or `build/` directory.
 ## The releases
 
 Seven releases are published on GitHub. Since v3.2.1 each release ships exactly one asset — the Inno Setup installer (`kaman-ai-translator-<version>-setup.exe`); the PyInstaller executable itself is no longer attached.
+
+### v3.3.0
+
+In `main` at commit `3fce826` (2026-12-02); the GitHub release is not yet published.
+
+Anthropic Claude joins as a third translation engine (native Messages API, no extra
+dependency), with a configurable Base URL — the direct Anthropic endpoint or a
+custom Anthropic-compatible gateway — and a rough token/USD cost estimate with a
+confirmation prompt at $1.00 or more before a long Anthropic run starts. Single
+asset: `kaman-ai-translator-3.3.0-setup.exe` (130,590,518 bytes).
 
 ### v3.2.3
 
@@ -137,12 +149,12 @@ shipped.
 
 ## The version string
 
-The application version is **`3.2.3`**, and it appears in three places that are kept
+The application version is **`3.3.0`**, and it appears in three places that are kept
 in sync:
 
 * the `--name` of the PyInstaller build,
 * the name of the released installer `.exe`,
-* the release tag and the `v3.2.3` title.
+* the release tag and the `v3.3.0` title.
 
 The `README.md` badge and the README install instructions both point at
 `../../releases/latest`, so the "latest release" link always resolves to the newest

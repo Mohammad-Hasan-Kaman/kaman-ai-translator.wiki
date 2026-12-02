@@ -5,8 +5,8 @@ contains no Qt at all, and the UI contains no translation logic.
 
 | Layer | File | Responsibility |
 |---|---|---|
-| **Core** | `kaman_core.py` (~1,800 lines) | Configuration, key encryption, prompt construction, chunking, context rolling, structure analysis, engine transports, the job store, and the exporters. Imports only the standard library, `pymupdf`, and (lazily) the Google GenAI SDK. |
-| **UI** | `translator_app_v3.py` (~2,200 lines) | PyQt6 windows, the `QThread` workers that drive the core, signal wiring, and the bilingual (RTL/LTR) styling. |
+| **Core** | `kaman_core.py` (~2,600 lines) | Configuration, key encryption, prompt construction, chunking, context rolling, structure analysis, engine transports, the job store, and the exporters. Imports only the standard library, `pymupdf`, and (lazily) the Google GenAI SDK. |
+| **UI** | `translator_app_v3.py` (~2,600 lines) | PyQt6 windows, the `QThread` workers that drive the core, signal wiring, and the bilingual (RTL/LTR) styling. |
 
 That separation is the reason the whole pipeline is testable: the test suite imports
 `kaman_core` and drives it with fake engines, and even instantiates the real PyQt6
@@ -27,7 +27,7 @@ windows with `QT_QPA_PLATFORM=offscreen`, without ever touching a network.
 | Response handling | `parse_json_response`, `extract_body_text`, `response_to_output`, `assemble_output`, `response_text`, `finish_reason_name` | Turns whatever the model returned into clean translated text. |
 | Structure | `analyze_structure`, `structure_prompt_block`, `ai_structure_pass` | Per-book heading and label detection. See [Book Structure Templates](Book-Structure-Templates). |
 | Assets | `ensure_indicator_assets` | Generates the transparent PNG check, radio, and spinner-arrow images with Pillow. |
-| Engines | `BaseEngine`, `GeminiEngine`, `OpenAICompatEngine`, `make_engine` | The two transports and the factory. See [Engines and Providers](Engines-and-Providers). |
+| Engines | `BaseEngine`, `GeminiEngine`, `OpenAICompatEngine`, `AnthropicEngine`, `make_engine`, `estimate_anthropic_cost`, `estimate_anthropic_cost_for_pages` | The three transports, the factory, and the Claude cost estimator. See [Engines and Providers](Engines-and-Providers). |
 | Page text | `_page_text_flags`, `detect_repeated_lines`, `clean_page_text`, `extract_page_text` | The read path: extract, de-hyphenate, strip running headers. |
 | Pipeline | `translate_page`, `review_translation` | The shared per-page routine used by both the single-page button and the batch worker. |
 | State | `JobStore` | The per-book JSON state file. See [Job Store and Resume](Job-Store-and-Resume). |
@@ -40,8 +40,8 @@ windows with `QT_QPA_PLATFORM=offscreen`, without ever touching a network.
 | Class | Role |
 |---|---|
 | `ModernTranslatorApp` | The main window — file handling, page navigation, the side-by-side source/translation panels, the toolbar, and the status area. |
-| `BatchDialog` | The whole-book dialog: page range, structure toggle, QC toggle, request delay, and the continue-or-restart choice. |
-| `SettingsDialog` | Engine, endpoint, key, model, theme, the three structure switches, the per-book template editor, and the connection test. |
+| `BatchDialog` | The whole-book dialog: page range, structure toggle, QC toggle, request delay, the continue-or-restart choice, and the Claude cost confirmation for Anthropic runs. |
+| `SettingsDialog` | Engine (including the Anthropic server choice), endpoint, key, model, theme, the three structure switches, the per-book template editor, and the connection test. |
 | `BatchWorker` | The `QThread` that runs a whole-book batch. |
 | `SinglePageWorker` | The `QThread` that runs one page. |
 | `AiStructureWorker` | The optional one-request AI structure pass. |
@@ -82,7 +82,8 @@ produce identical output for the same page.
 ## Why the core is Qt-free
 
 `kaman_core.py` imports `os`, `sys`, `json`, `re`, `time`, `base64`, `hashlib`,
-`threading`, `html`, `urllib.request`, `urllib.error` and `collections.Counter` — and
+`threading`, `html` (as `html_mod`), `urllib.request`, `urllib.error`,
+`urllib.parse` and `collections.Counter` — and
 that is the complete list besides `pymupdf`. There is no `PyQt6` import anywhere in
 it.
 

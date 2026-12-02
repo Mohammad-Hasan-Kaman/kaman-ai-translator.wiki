@@ -121,15 +121,17 @@ text pages do.
 | Provider | Image support | Notes |
 |---|---|---|
 | **Google Gemini** | Yes | The first content part is a PNG `Part`; the vision models handle the page natively. |
+| **Anthropic Claude** | Yes | The image is sent as a base64 `image` block in the Messages API content array. |
 | **OpenAI-compatible** | Depends | The request uses the OpenAI vision content shape (`image_url` with a `data:` URL). A text-only local model will reject it. |
 
 This is a practical constraint for local-model users: Ollama and llama.cpp text models
 cannot translate a scanned page. They need either a vision-capable local model, or the
-Gemini provider for scanned books.
+Gemini or Anthropic provider for scanned books.
 
 **Cost.** A scanned page is one request per page, and it is a *large* request — the
 image payload dominates the token count. A 300-page scanned book is a considerably more
-expensive run than a 300-page text book.
+expensive run than a 300-page text book. With the Anthropic engine, each scanned page
+adds roughly 1,600 input tokens to the cost estimate shown before the run.
 
 **Accuracy.** A vision model reads what it can see. Low-resolution scans, skewed
 pages, faded ink, or a hand-written marginal note will produce errors that a text-layer
@@ -168,5 +170,5 @@ source panel shows the current page while the model works on it. See
 ## Related pages
 
 * [Translation Pipeline](Translation-Pipeline) — the full per-page routine.
-* [Engines and Providers](Engines-and-Providers) — the two image payload formats.
+* [Engines and Providers](Engines-and-Providers) — the three image payload formats.
 * [Exports and Output](Exports-and-Output) — page images in the HTML book.

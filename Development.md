@@ -13,20 +13,21 @@ kaman-ai-translator/
 │                           #   batch engine, live view, dialogs, themes
 ├── kaman_core.py          # Qt-free core: config + DPAPI encryption,
 │                           #   prompts, chunking, structure analysis,
-│                           #   engines (Gemini / OpenAI-compatible),
+│                           #   engines (Gemini / OpenAI-compatible / Anthropic Claude),
 │                           #   job store, exporters
-├── tests/test_v3.py       # 323-check offline test suite
+├── tests/test_v3.py       # 380-check offline test suite
 ├── tests/test_reported_issues_310.py  # 24 reported-issue regression checks
 ├── tests/test_model_discovery.py  # 18 model-discovery checks
 ├── icon.png / icon.ico
+├── kaman-ai-translator.iss  # Inno Setup 6 installer script
 ├── requirements.txt
 ├── LICENSE
 ├── CONTRIBUTING.md
 └── README.md
 ```
 
-**Seventeen tracked files.** The commit history goes back to the v3.0.0 rewrite
-(`b1c004a`), and the current head is `4025e3d`.
+**Eighteen tracked files.** The commit history goes back to the v3.0.0 rewrite
+(`b1c004a`), and the current head is `3fce826`.
 
 ---
 
@@ -67,7 +68,7 @@ Python **3.11+**. The dependencies are `PyQt6`, `Pillow`, `google-genai` and
 
 ```bash
 python tests/test_v3.py
-# expected: ALL V3 TESTS PASSED  (323 checks)
+# expected: ALL V3 TESTS PASSED  (380 checks)
 ```
 
 The suite is **fully offline** — fake engines, a temporary `APPDATA`, no network, no

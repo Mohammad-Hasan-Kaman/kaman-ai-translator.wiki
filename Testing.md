@@ -6,12 +6,12 @@ goes into a temporary directory.
 
 ```bash
 python tests/test_v3.py
-# expected: ALL V3 TESTS PASSED  (323 checks)
+# expected: ALL V3 TESTS PASSED  (380 checks)
 python tests/test_model_discovery.py
 # expected: OK  (18 checks)
 ```
 
-**323 checks** in `test_v3.py`, plus **24** more in `test_reported_issues_310.py` and **18** in `test_model_discovery.py` (365 in total). On Windows, 322 of the 323 pass; the single failure is a layout check (`line-edit starts clear of the left arrows`) that predates the v3.2.0 redesign — it fails identically on the pre-redesign code. Those are the measured numbers, not rounded-up ones.
+**380 checks** in `test_v3.py`, plus **24** more in `test_reported_issues_310.py` and **18** in `test_model_discovery.py` (422 in total). On Windows, 379 of the 380 pass; the single failure is a layout check (`line-edit starts clear of the left arrows`) that predates the v3.2.0 redesign — it fails identically on the pre-redesign code. Those are the measured numbers, not rounded-up ones.
 
 ---
 
@@ -69,6 +69,7 @@ The suite is organised into lettered sections, each printing a header as it runs
 | H | `JobStore` (resume and page storage) | 7 |
 | I | Exports (TXT / Markdown / HTML) | 7 |
 | J | OpenAI-compatible engine (simulated local server) | 14 |
+| J2 | Anthropic Claude engine (simulated server) + cost estimate + base-URL modes | 71 |
 | K | UI: window, file, saved view, review, source toggle | 33 |
 | L | Settings dialog (engine, encryption, theme) | 7 |
 | M | Whole-book dialog + guards | 9 |
@@ -82,19 +83,21 @@ The suite is organised into lettered sections, each printing a header as it runs
 | U | Live page following + free navigation + settings while paused | 16 |
 | V | Copy button + live page number + start from the beginning + editor help | 19 |
 | W | Revealing the local data-storage location in the app | 5 |
-| X | Fixing the silent swallowing in `encrypt_secret` (code feedback) | 3 |
-| | **Total** | **323** |
+| X | Fixing the silent swallowing in `encrypt_secret` (code feedback) | 4 |
+| Y | Anthropic cost-confirmation dialog at whole-book start | 6 |
+| | **Total** | **380** |
 
-The v3.1.0-era sections Y and Z no longer exist as separate sections; their
-coverage (Arabic directions, bilingual UI, per-engine profiles, the deep
-bug-hunt fixes) moved into the main sections above and into
-`test_reported_issues_310.py`.
+The v3.1.0-era section Z no longer exists as a separate section; its coverage
+(Arabic directions, bilingual UI, per-engine profiles, the deep bug-hunt fixes)
+moved into the main sections above and into `test_reported_issues_310.py`. Section
+**Y** returned in v3.3.0 as the Anthropic cost-confirmation dialog (6 checks).
 
-The three largest sections — **K** (33), **N** (30) and **Q** (45) — are the
-interface ones, and they are the ones that assert geometry: that the source panel
-lands on the right in RTL, that the percentage bar is right-aligned, that the copy
-button is blue only when there is something to copy, that the pause and cancel
-buttons are enabled exactly while a batch is running.
+The largest section is **J2** (71), the Anthropic engine suite. The largest
+interface sections — **K** (33), **N** (30) and **Q** (45) — are the ones that
+assert geometry: that the source panel lands on the right in RTL, that the
+percentage bar is right-aligned, that the copy button is blue only when there is
+something to copy, that the pause and cancel buttons are enabled exactly while a
+batch is running.
 
 ---
 
@@ -131,6 +134,13 @@ a **simulated local server** in-process and points the engine at it, exercising 
 actual HTTP request construction, the JSON shape of the request body, and the
 response handling — still with no real socket traffic off the machine.
 
+Section **J2** does the same for the Anthropic transport: a simulated server stands
+in for `api.anthropic.com`, exercising the Messages API request shape (the
+`x-api-key` and `anthropic-version` headers, `max_tokens`, the top-level `system`
+field, the base64 image block), the error mapping (401 → key error, 404 → model
+error, 429 → quota), the cost estimator, the base-URL mode logic, and the Settings
+dialog's server-choice dropdown — still with no real network traffic.
+
 ---
 
 ## The event pump
@@ -157,7 +167,7 @@ stopping, the quota pause firing — is written against it.
 timing-sensitive, and a heavily loaded machine can occasionally produce a
 spurious failure in the cancel path (the signal may not have been delivered by the
 time the condition is polled). Re-running the suite clears it. It is a harness
-race, not an application defect — a clean run is 322/323 (the one long-standing layout check aside).
+race, not an application defect — a clean run is 379/380 (the one long-standing layout check aside).
 
 ---
 

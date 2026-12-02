@@ -134,6 +134,12 @@ A live estimate line updates whenever the range or the restart choice changes, a
 the button row is **weighted by visual importance**: the start button is filled and
 prominent, the cancel button is neutral.
 
+With the Anthropic engine, starting the run first shows a cost estimate: after the
+dialog is accepted, the app estimates the tokens and approximate USD cost of the
+selected pages, and at **$1.00 or more** it asks for confirmation ("Claude cost
+estimate") before the batch starts. Cancel leaves the batch unstarted; below $1.00
+the batch starts without the prompt.
+
 ---
 
 ## The settings dialog
