@@ -1,4 +1,4 @@
-﻿# Build and Release
+# Build and Release
 
 How the Windows executable is produced, and what is attached to a release.
 
@@ -8,8 +8,8 @@ How the Windows executable is produced, and what is attached to a release.
 
 | | What you get | What you need |
 |---|---|---|
-| **Option A â€” the executable** | A single self-contained `.exe`, no Python required | Nothing. Download and run. |
-| **Option B â€” from source** | The full repository, editable | Python 3.11+, `pip install -r requirements.txt` |
+| **Option A — the executable** | A single self-contained `.exe`, no Python required | Nothing. Download and run. |
+| **Option B — from source** | The full repository, editable | Python 3.11+, `pip install -r requirements.txt` |
 
 ---
 
@@ -33,13 +33,13 @@ The flags, and why each one is there:
 | `--onefile` | A single executable rather than a folder of files. |
 | `--windowed` | No console window on Windows. |
 | `--icon icon.ico` | The multi-resolution `.ico` for the executable icon. |
-| `--add-data "icon.png;."` | Bundles `icon.png` **inside** the executable. **Without this, the window and taskbar icon is missing in packaged builds** â€” the icon is loaded at runtime from the bundle. |
+| `--add-data "icon.png;."` | Bundles `icon.png` **inside** the executable. **Without this, the window and taskbar icon is missing in packaged builds** — the icon is loaded at runtime from the bundle. |
 | `--collect-data google.genai` | Bundles the Gemini SDK's data files, including its protobuf and gRPC assets. Without it the packaged app fails to import the SDK. |
 | `--collect-all pydantic --collect-all pydantic_core` | Bundles pydantic, which the Gemini SDK depends on. |
 | `--name kaman-ai-translator-3.3.0` | The output file name, carrying the version. |
-| `--clean` | No stale cache â€” a fresh build every time. |
+| `--clean` | No stale cache — a fresh build every time. |
 
-**The `;` separator is Windows-specific.** On Linux and macOS use `:` instead â€”
+**The `;` separator is Windows-specific.** On Linux and macOS use `:` instead —
 `--add-data "icon.png:."`.
 
 The entry point is `translator_app_v3.py`. `kaman_core.py` is imported by it and is
@@ -54,7 +54,7 @@ The repository tracks two icon files:
 | File | Use |
 |---|---|
 | `icon.ico` | Multi-resolution Windows icon, used by `--icon` at build time. |
-| `icon.png` | The PNG shown in the README and **loaded at runtime** by the app for the window and taskbar â€” which is why it must be inside the bundle. |
+| `icon.png` | The PNG shown in the README and **loaded at runtime** by the app for the window and taskbar — which is why it must be inside the bundle. |
 
 The `.gitignore` excludes build output, and the repository has no committed `dist/`
 or `build/` directory.
@@ -63,15 +63,15 @@ or `build/` directory.
 
 ## The releases
 
-Seven releases are published on GitHub. Since v3.2.1 each release ships exactly one asset â€” the Inno Setup installer (`kaman-ai-translator-<version>-setup.exe`); the PyInstaller executable itself is no longer attached.
+Seven releases are published on GitHub. Since v3.2.1 each release ships exactly one asset — the Inno Setup installer (`kaman-ai-translator-<version>-setup.exe`); the PyInstaller executable itself is no longer attached.
 
 ### v3.3.0
 
 Published **2026-12-02**. Tag `v3.3.0`, pointing at commit `3fce826`.
 
 Anthropic Claude joins as a third translation engine (native Messages API, no extra
-dependency), with a configurable Base URL â€” the direct Anthropic endpoint or a
-custom Anthropic-compatible gateway â€” and a rough token/USD cost estimate with a
+dependency), with a configurable Base URL — the direct Anthropic endpoint or a
+custom Anthropic-compatible gateway — and a rough token/USD cost estimate with a
 confirmation prompt at $1.00 or more before a long Anthropic run starts. Single
 asset: `kaman-ai-translator-3.3.0-setup.exe` (130,590,518 bytes).
 
@@ -112,7 +112,7 @@ undecryptable key, batch crash on non-string JSON fields, cross-book template le
 job fingerprinting, atomic config writes). The full list is in the release notes and
 in `CHANGELOG.md`. The test suite grows to **329 checks** (sections Y and Z).
 
-### v3.0.0 â€” "Complete Rewrite & Major Update"
+### v3.0.0 — "Complete Rewrite & Major Update"
 
 Published **2026-10-10**. Tag `v3.0.0`, commit `b57a6c2`.
 
@@ -121,15 +121,15 @@ Published **2026-10-10**. Tag `v3.0.0`, commit `b57a6c2`.
 | `kaman-ai-translator-3.0.0.exe` | 80,096,995 bytes (~76 MB) | 128 |
 | `kaman-ai-translator-3.0.0-source.zip` | 892,226 bytes (~871 KB) | 24 |
 
-The **source zip** is attached alongside the executable â€” so the complete source of
+The **source zip** is attached alongside the executable — so the complete source of
 the exact release can be obtained without cloning, and the release is auditable
 without a network fetch of the repository history.
 
-The executable is roughly **90Ã— larger than the source zip** â€” that ratio is the
+The executable is roughly **90× larger than the source zip** — that ratio is the
 PyInstaller one-file bundle, which includes the Python runtime, PyQt6, and the whole
 Gemini SDK.
 
-### v2.0.0 â€” "AI PDF & EPUB Translator"
+### v2.0.0 — "AI PDF & EPUB Translator"
 
 Published **2026-07-04**. Tag `v2.0.0`, commit `38e65a3`.
 
@@ -138,7 +138,7 @@ Published **2026-07-04**. Tag `v2.0.0`, commit `38e65a3`.
 | `translator_app_v2.exe` | 393,607,114 bytes (~375 MB) | 112 |
 
 This is the previous generation of the app, from before the v3 rewrite. It is roughly
-**five times larger** than the v3 executable â€” the v3 rewrite removed the bundled
+**five times larger** than the v3 executable — the v3 rewrite removed the bundled
 models and slimmed the packaging considerably.
 
 **All seven releases are stable, non-prerelease, non-draft.** The tag and the release
@@ -167,13 +167,13 @@ published release rather than to a hard-coded version.
 The contribution guide (`CONTRIBUTING.md`) defines what a release has to satisfy
 before it is cut:
 
-* **The offline test suite passes** â€” `python tests/test_v3.py` ending in
+* **The offline test suite passes** — `python tests/test_v3.py` ending in
   `ALL V3 TESTS PASSED`.
-* **No secret is embedded** â€” the API key never appears in the source, the release
+* **No secret is embedded** — the API key never appears in the source, the release
   assets, or the executable. The key is entered in the app and stored encrypted.
 * **The version string is consistent** across the build name, the asset name, the
   tag, and the README.
-* **The README's documented commands work** â€” the PyInstaller flags are verified
+* **The README's documented commands work** — the PyInstaller flags are verified
   against a real build, not written from memory.
 
 The last point is not theoretical: a commit in the history
@@ -184,5 +184,5 @@ after the PyInstaller flags were **verified with the bundled icon**.
 
 ## Related pages
 
-* [Development](Development) â€” running the tests before you commit.
-* [Architecture](Architecture) â€” what gets bundled, and why the core is separate.
+* [Development](Development) — running the tests before you commit.
+* [Architecture](Architecture) — what gets bundled, and why the core is separate.
