@@ -63,7 +63,7 @@ or `build/` directory.
 
 ## The releases
 
-Seven releases are published on GitHub. Since v3.2.1 each release ships exactly one asset — the Inno Setup installer (`kaman-ai-translator-<version>-setup.exe`); the PyInstaller executable itself is no longer attached.
+Eight releases are published on GitHub. Since v3.2.1 each release ships exactly one asset — the Inno Setup installer (`kaman-ai-translator-<version>-setup.exe`); the PyInstaller executable itself is no longer attached.
 
 ### v3.3.0
 
@@ -141,7 +141,7 @@ This is the previous generation of the app, from before the v3 rewrite. It is ro
 **five times larger** than the v3 executable — the v3 rewrite removed the bundled
 models and slimmed the packaging considerably.
 
-**All seven releases are stable, non-prerelease, non-draft.** The tag and the release
+**All eight releases are stable, non-prerelease, non-draft.** The tag and the release
 share the same version string, so a clone at a tag is exactly the code that was
 shipped.
 
