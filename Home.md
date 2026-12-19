@@ -1,8 +1,8 @@
 # Kaman AI Translator — documentation
 
-Kaman AI Translator is a Windows desktop app that translates a whole PDF or EPUB book, one page or the entire book, between Persian, English, Arabic and French, using the AI provider you choose: Google Gemini, Anthropic Claude, or any OpenAI-compatible server (including a local one such as Ollama or LM Studio).
+Kaman AI Translator is a Windows desktop app that translates a whole PDF or EPUB book, one page or the entire book, between Persian, English, Arabic and French, using the AI provider you choose: Google Gemini, Anthropic Claude, or any OpenAI-compatible server (including a local one such as Ollama or LM Studio). No separate VPN is needed.
 
-The interface itself is available in three languages — Persian, English and Arabic — with correct right-to-left and left-to-right layout in each, plus System / Dark / Light themes. Twelve translation directions cover Persian, English, Arabic and French. Every finished page is saved at once, and you can export TXT, Markdown, or a complete HTML book.
+The interface itself is available in three languages — Persian, English and Arabic — with correct right-to-left and left-to-right layout in each, plus System / Dark / Light themes. Twelve translation directions cover Persian, English, Arabic and French. Every finished page is saved at once, and you can export a page as TXT, the translated pages as Markdown, or a complete HTML book of the translated pages.
 
 - [Getting started](Getting-Started)
 - [Providers and your API key](Providers-and-Your-API-Key)
@@ -11,4 +11,4 @@ The interface itself is available in three languages — Persian, English and Ar
 
 Download the Windows installer from the [latest release](https://github.com/Mohammad-Hasan-Kaman/kaman-ai-translator/releases/latest). The installer is the only asset published with each release.
 
-This is a book-translation app, not a VPN. See the [README](https://github.com/Mohammad-Hasan-Kaman/kaman-ai-translator#readme) for the full feature list and honest limits.
+This is a book-translation app, not a VPN. See the [README](https://github.com/Mohammad-Hasan-Kaman/kaman-ai-translator#readme) for the full description, screenshots and system requirements.
