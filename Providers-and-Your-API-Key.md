@@ -10,3 +10,6 @@ This app has no account system and no server of its own. You bring your own API 
 - Account checks (phone verification, region availability, payment) are between you and the provider. The app cannot bypass them; give the provider your own correct details and follow its terms.
 
 See [SECURITY.md](https://github.com/Mohammad-Hasan-Kaman/kaman-ai-translator/blob/main/SECURITY.md) for the full security notes.
+
+
+**No separate VPN is needed.** The optional secure connection carries only this app's own traffic, including the "Get key" page window, short connection/route checks and the manual core update when you run it. The localhost tunnel setting is only for 9Router; other local servers stay direct. The Gemini fallback model chain is on by default in Settings. The connection test normally sends a single request.
